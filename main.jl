@@ -10,7 +10,7 @@ end
 
 f1 = Given_func(-1.0, 1.0, x -> abs(x) <= 1 ? exp(-1/(1 - x^2)) : 0)
 f2 = Given_func(-2*pi, 2*pi, x -> sin(x))
-f3 = Given_func(0.0, 1.0, x -> exp(x))
+f3 = Given_func(0.0, 20.0, x -> exp(x))
 f4 = Given_func(0.0, 1.0, x -> x^2 - x + 1)
 f5 = Given_func(0.0, 1.0, x -> x)
 fb1 = Given_func(0.0, 1.0, (x, h) -> cos(pi * x / h))
@@ -162,10 +162,7 @@ for m in ["var dim", "3-point func"]
 			maxae = MaxAE(f_struct.f, spline, h, f_struct.a, f_struct.b)
 			mae = MAE(f_struct.f, spline, h, f_struct.a, f_struct.b)
 			mse = MSE(f_struct.f, spline, h, f_struct.a, f_struct.b)
-			maxae_s = @sprintf "%.6f" round(maxae, digits = 6)
-			mae_s = @sprintf "%.6f" round(mae, digits = 6)
-			mse_s = @sprintf "%.6f" round(mse, digits = 6)
-			println("$(name)$(length(name) <= 8 ? "\t" : "")\t\t$(h)\t$(maxae_s)\t$(mae_s)\t$(mse_s)\t$(m)")
+			println("$(name)$(length(name) <= 8 ? "\t" : "")\t\t$(h)\t$(err_repr(maxae))\t$(err_repr(mae))\t$(err_repr(mse))\t$(m)")
 		end
 	end
 	c = 0

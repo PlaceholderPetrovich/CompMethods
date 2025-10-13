@@ -7,12 +7,18 @@ julia main.jl [--threads <number of threads>]
 ```
 Здесь `--threads <number of threads>` указание числа потоков для параллельного выполнения, можно не указывать.
 ## Формулы
-Реализованы две схемы аппроксимации функций B-сплайнами на равномерной сетке с шагом `h` $\{\tau_i\}_{i=-1}^{n+2}, \tau_{-1}=\tau_0=\tau_1=a, \tau_n=\tau_{n+1}=\tau_{n+2}=b$
+Реализованы две схемы аппроксимации функций B-сплайнами на равномерной сетке с шагом `h` $`\{\tau_i\}_{i=-1}^{n+2}, \tau_{-1}=\tau_0=\tau_1=a, \tau_n=\tau_{n+1}=\tau_{n+2}=b`$
 ### Аппроксимация, уменьшающая вариацию
 $$(Vf)(x)=\sum_{j=-1}^n f(\frac{\tau_{j+1}+\tau_{j+2}}{2})B_{j,2}(x)$$
 ### Аппроксимация на основе трехточечного функционала
 $$(P_2f)(x)=\sum_{j=-1}^n b_jB_{j,2}(x)$$
-$$b_j = \begin{cases} f(\tau_1) & j=-1 \\ \frac{1}{2}(-f(\tau_{j+1})+4f(\frac{\tau_{j+1}+\tau_{j+2}}{2})-f(\tau_{j+2})) & -1<j<n \\ f(\tau_{j+2}) & j=n \end{cases}$$
+$$
+b_j = \begin{cases}
+f(\tau_1), & j = -1 \\
+\frac{1}{2}(-f(\tau_{j+1})+4f(\frac{\tau_{j+1}+\tau_{j+2}}{2})-f(\tau_{j+2})), & -1 < j < n \\
+f(\tau_{j+2}), & j = n \\
+\end{cases}
+$$
 ## Выбор функций
 Выбраны пять "хорошo" аппроксимируемых гладких функций и пять "плохо" аппроксимируемых негладких и др. Последние выбраны в том числе исходя из того что на практике `h` может быть фиксировано. Рассмотренные функции и мотивации их выбора:
 ### "Хорошие"
@@ -30,7 +36,7 @@ $$b_j = \begin{cases} f(\tau_1) & j=-1 \\ \frac{1}{2}(-f(\tau_{j+1})+4f(\frac{\t
 
 | ![e^x var dim](<plots/e^x var dim.png>) | ![e^x 3-point func](<plots/e^x 3-point func.png>)|
 |:---:|:---:|
-- $f(x) = \begin{cases} e^{-\frac{1}{1-x^2}} & |x|\le 1 \\ 0 & |x|>1\end{cases}$ — функция с компактным носителем;
+- $`f(x) = \begin{cases} e^{-\frac{1}{1-x^2}} & |x|\le 1 \\ 0 & |x|>1\end{cases}`$ — функция с компактным носителем;
 
 | ![Poisson kernel var dim](<plots/Poisson kernel var dim.png>) | ![Poisson kernel 3-point func](<plots/Poisson kernel 3-point func.png>)|
 |:---:|:---:|
@@ -43,7 +49,7 @@ $$b_j = \begin{cases} f(\tau_1) & j=-1 \\ \frac{1}{2}(-f(\tau_{j+1})+4f(\frac{\t
 
 | ![(2+sqrt(3))^(2x/h) var dim](<plots/bad f1 var dim.png>) | ![(2+sqrt(3))^(2x/h) 3-point func](<plots/bad f1 3-point func.png>)|
 |:---:|:---:|
-- $f(x)=\begin{cases} \sin(\frac{1}{x}) & x\ne 0 \\ 0 & x=0\end{cases}$ — невозможно аппроксимировать на отрезках, содержащих 0;
+- $`f(x)=\begin{cases} \sin(\frac{1}{x}) & x\ne 0 \\ 0 & x=0\end{cases}`$ — невозможно аппроксимировать на отрезках, содержащих 0;
 
 | ![sin(1 / x) var dim](<plots/bad f4 var dim.png>) | ![sin(1 / x) 3-point func](<plots/bad f4 3-point func.png>)|
 |:---:|:---:|

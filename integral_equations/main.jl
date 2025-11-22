@@ -13,6 +13,19 @@ struct Fredholm2
 	φ::Function
 end
 
+struct Fredholm1
+	a::Float64
+	b::Float64
+	K::Function
+	f::Function
+	φ::Function
+end
+
+fredholms1 = [
+	Fredholm1(0, 1, (t, x) -> x*t + x^2 * t^2, x -> 2/3 * x + 2/5 * x^2, x -> 2x),
+	Fredholm1(0, 1, (t, x) -> exp(-abs(x-t)), x -> 2-exp(-x)-exp(x-1), x -> 1)
+]
+
 fredholms2 = [
 	Fredholm2(0, pi/2, 1, x -> sin(x), (t, x) -> sin(t)cos(x), x -> 2sin(x)),
 	Fredholm2(0, 1, .5, x -> exp(x), (t, x) -> exp(t+x), x -> 2*exp(x) / (2 - 0.5(exp(2) - 1))),
@@ -95,37 +108,73 @@ function get_W(h, n)
 	return W
 end
 
-harr = [0.5, 0.1, 0.05, 0.01]
+harr = [0.5]
 counter = 0
+println("Fredholm II")
 println("f\th\tMaxAE")
-for fredholm2 in fredholms2
+#for fredholm2 in fredholms2
+#	global counter += 1
+#	x = fredholm2.a:0.001:fredholm2.b
+#	plot(x, fredholm2.φ, label="φ(x)", linewidth=4, title="$(counter)")
+#	for h in harr
+#		knots = fredholm2.a:h:fredholm2.b
+#		knots = [fredholm2.a; fredholm2.a; knots; fredholm2.b; fredholm2.b]
+#		if knots[length(knots)] != knots[length(knots)-2]
+#			knots = [knots; fredholm2.b]
+#		end
+#		n = length(knots) - 3
+#		K = zeros(Float64, n, n)
+#		for i in 1:n
+#			for j in 1:n
+#				K[i, j] = functional_control_point(x -> fredholm2.K(knots[i], x), j, knots)
+#			end
+#		end
+#		f_points = Float64[]
+#		for i in 1:n
+#			push!(f_points, functional_control_point(fredholm2.f, i, knots))
+#		end
+#		W = get_W(h, n)
+#		M = fredholm2.λ * K * W
+#		Id = Matrix{Float64}(I, n, n)
+#		coefs = (Id - M) \ f_points
+#		appr_spline(x) = B_spline(x, fredholm2.a, fredholm2.b, h, knots, coefs)
+#		print("$(counter)\t$(h)\t$(@sprintf "%.6f\n" round(MaxAE(appr_spline, fredholm2.φ, h, fredholm2.a, fredholm2.b), digits=6))")
+#		plot!(x, appr_spline, label="h=$(h)", linewidth=2)
+#	end
+#	savefig("integral_equations/plots/$(counter).png")
+#end
+
+println("Fredholm I")
+for fredholm1 in fredholms1
 	global counter += 1
-	x = fredholm2.a:0.001:fredholm2.b
-	plot(x, fredholm2.φ, label="φ(x)", linewidth=4, title="$(counter)")
+	x = fredholm1.a:0.001:fredholm1.b
+	plot(x, fredholm1.φ, label="φ(x)", linewidth=4, title="$(counter)")
 	for h in harr
-		knots = fredholm2.a:h:fredholm2.b
-		knots = [fredholm2.a; fredholm2.a; knots; fredholm2.b; fredholm2.b]
+		knots = fredholm1.a:h:fredholm1.b
+		knots = [fredholm1.a; fredholm1.a; knots; fredholm1.b; fredholm1.b]
 		if knots[length(knots)] != knots[length(knots)-2]
-			knots = [knots; fredholm2.b]
+			knots = [knots; fredholm1.b]
 		end
 		n = length(knots) - 3
 		K = zeros(Float64, n, n)
 		for i in 1:n
 			for j in 1:n
-				K[i, j] = functional_control_point(x -> fredholm2.K(knots[i], x), j, knots)
+				K[i, j] = functional_control_point(x -> fredholm1.K(knots[i], x), j, knots)
 			end
 		end
 		f_points = Float64[]
 		for i in 1:n
-			push!(f_points, functional_control_point(fredholm2.f, i, knots))
+			push!(f_points, functional_control_point(fredholm1.f, i, knots))
 		end
 		W = get_W(h, n)
-		M = fredholm2.λ * K * W
-		Id = Matrix{Float64}(I, n, n)
-		coefs = (Id - M) \ f_points
-		appr_spline(x) = B_spline(x, fredholm2.a, fredholm2.b, h, knots, coefs)
-		print("$(counter)\t$(h)\t$(@sprintf "%.6f\n" round(MaxAE(appr_spline, fredholm2.φ, h, fredholm2.a, fredholm2.b), digits=6))")
-		plot!(x, appr_spline, label="h=$(h)", linewidth=2)
+		M = K * W
+		println(K, W)
+		if det(M) != 0
+			coefs = M \ f_points
+			appr_spline(x) = B_spline(x, fredholm1.a, fredholm1.b, h, knots, coefs)
+			print("$(counter)\t$(h)\t$(@sprintf "%.6f\n" round(MaxAE(appr_spline, fredholm1.φ, h, fredholm1.a, fredholm1.b), digits=6))")
+			plot!(x, appr_spline, label="h=$(h)", linewidth=2)
+		end
 	end
 	savefig("integral_equations/plots/$(counter).png")
 end

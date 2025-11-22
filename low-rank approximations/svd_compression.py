@@ -7,7 +7,7 @@ def encrypt_bmp(bmp: BMP, N: int, name: str = None):
 	data_array = []
 	m = bmp.info_header.height
 	n = bmp.info_header.width
-	k = (bmp.file_header.file_size - 13 * N) // (4 * N * (m + n + 1)) if bmp.info_header.bits_per_pixel == 24 else (bmp.file_header.file_size) // (32 * N * (m + n + 1))
+	k = (bmp.file_header.file_size - 13 * N) // (4 * N * (m + n + 1))
 	
 	if bmp.info_header.bits_per_pixel == 24:
 		for row in bmp.pixel_2d_array:

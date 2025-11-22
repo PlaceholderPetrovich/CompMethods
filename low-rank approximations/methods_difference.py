@@ -12,7 +12,7 @@ def difference_metric(a: np.array, b: np.array) -> float:
 	c = np.zeros(len(a))
 	for i in range(len(a)):
 		c[i] = max(a[i] / b[i] if b[i] != 0 else 0, b[i] / a[i] if a[i] != 0 else 0)
-		print(f'Singular value {i}: {a[i]:10e} vs {b[i]:10e}, ratio = {c[i]:10e}')
+		print(f'Singular value {i}: {a[i]} vs {b[i]}, ratio = {c[i]}')
 
 	return np.linalg.norm(c, ord=2)
 
@@ -74,16 +74,17 @@ def large_cond_matrix(width: int, height: int, largest_sing_exp: float, smallest
 	
 	return matr
 
-#bmp = BMP()
-#bmp.read_bmp('images/white.bmp')
-#U1, S1, Vh1 = np.linalg.svd(bmp.pixel_2d_array, full_matrices=True)
-#U2, S2, Vh2 = sp.linalg.svd(bmp.pixel_2d_array, lapack_driver='gesvd', full_matrices=True)
-#print("Difference metric white =", difference_metric(S1, S2), "\n")
+bmp = BMP()
+bmp.read_bmp('images/white.bmp')
+U1, S1, Vh1 = np.linalg.svd(bmp.pixel_2d_array, full_matrices=True)
+U2, S2, Vh2 = sp.linalg.svd(bmp.pixel_2d_array, lapack_driver='gesvd', full_matrices=True)
+print("Difference metric white =", difference_metric(S1, S2), "\n")
 
 #bmp.read_bmp('images/4.bmp')
 #U1, S1, Vh1 = np.linalg.svd(bmp.pixel_2d_array, full_matrices=True)
 #U2, S2, Vh2 = sp.linalg.svd(bmp.pixel_2d_array, lapack_driver='gesvd', full_matrices=True)
 #print("Difference metric bmp small rank =", difference_metric(S1, S2), "\n")
+
 while True:
 	#mat = large_cond_matrix(800, 533, 2, -100)
 	bmp = BMP()
@@ -96,4 +97,4 @@ while True:
 	if diff > 100:
 		break
 
-#print("Difference metric random =", svd_differnce(10))
+print("Difference metric random =", svd_differnce(10))

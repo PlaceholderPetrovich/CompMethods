@@ -2,7 +2,7 @@ from bmp import BMP
 from svd_compression import encrypt_bmp, decrypt_bmp
 
 
-for k in ['_mono']:
+for k in ['', '_mono']:
 	for i in range(1, 4):
 		for j in [2, 4, 8]:
 			bmp = BMP()
